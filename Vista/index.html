@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Ti ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            font-family: 'Georgia', serif;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            perspective: 1000px;
+            max-width: 600px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-wrapper:hover {
+            transform: scale(1.05);
+        }
+
+        .envelope-wrapper.opened {
+            cursor: default;
+        }
+
+        .envelope-wrapper.opened:hover {
+            transform: scale(1);
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 62.5%; /* Proporción 16:10 para el sobre */
+        }
+
+        .envelope-back {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(135deg, #ffd6e8 0%, #ffc4dd 100%);
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .envelope-front {
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-left: 200px solid transparent;
+            border-right: 200px solid transparent;
+            border-bottom: 125px solid #ffb3d9;
+            transform-origin: top center;
+            transition: transform 0.6s ease;
+            z-index: 3;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        @media (max-width: 500px) {
+            .envelope-front {
+                border-left: 150px solid transparent;
+                border-right: 150px solid transparent;
+                border-bottom: 94px solid #ffb3d9;
+            }
+        }
+
+        @media (max-width: 350px) {
+            .envelope-front {
+                border-left: 120px solid transparent;
+                border-right: 120px solid transparent;
+                border-bottom: 75px solid #ffb3d9;
+            }
+        }
+
+        .envelope-top {
+            position: absolute;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-left: 200px solid transparent;
+            border-right: 200px solid transparent;
+            border-top: 125px solid #ffcce6;
+            z-index: 4;
+            left: 50%;
+            transform: translateX(-50%);
+            transform-origin: bottom center;
+            transition: transform 0.6s ease, border-top-color 0.3s ease;
+        }
+
+        @media (max-width: 500px) {
+            .envelope-top {
+                border-left: 150px solid transparent;
+                border-right: 150px solid transparent;
+                border-top: 94px solid #ffcce6;
+            }
+        }
+
+        @media (max-width: 350px) {
+            .envelope-top {
+                border-left: 120px solid transparent;
+                border-right: 120px solid transparent;
+                border-top: 75px solid #ffcce6;
+            }
+        }
+
+        .opened .envelope-top {
+            transform: translateX(-50%) rotateX(180deg);
+            border-top-color: #ffd6e8;
+        }
+
+        /* Overlay para el mensaje */
+        .letter-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            padding: 20px;
+        }
+
+        .letter-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .letter {
+            background: #fff9f9;
+            padding: 40px 35px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.4s ease;
+        }
+
+        .letter-overlay.show .letter {
+            transform: scale(1);
+        }
+
+        @media (max-width: 500px) {
+            .letter {
+                padding: 30px 25px;
+                max-height: 85vh;
+            }
+        }
+
+        @media (max-width: 350px) {
+            .letter {
+                padding: 25px 20px;
+            }
+        }
+
+        .close-letter {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #ffb3d9 0%, #ff9ec9 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 2px 8px rgba(255, 105, 180, 0.3);
+        }
+
+        .close-letter:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(255, 105, 180, 0.4);
+        }
+
+        .close-letter:active {
+            transform: scale(0.95);
+        }
+
+        @media (max-width: 500px) {
+            .close-letter {
+                width: 32px;
+                height: 32px;
+                font-size: 18px;
+            }
+        }
+
+        .letter p {
+            color: #6b4c5c;
+            line-height: 1.8;
+            font-size: 16px;
+            text-align: left;
+        }
+
+        @media (max-width: 500px) {
+            .letter p {
+                font-size: 15px;
+                line-height: 1.7;
+            }
+        }
+
+        @media (max-width: 350px) {
+            .letter p {
+                font-size: 14px;
+                line-height: 1.6;
+            }
+        }
+
+        .click-hint {
+            text-align: center;
+            margin-top: 30px;
+            margin-bottom: 0;
+            color: #d4a5c0;
+            font-size: 14px;
+            font-style: italic;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+            width: 100%;
+        }
+
+        @media (max-width: 400px) {
+            .click-hint {
+                font-size: 13px;
+                margin-top: 20px;
+            }
+        }
+
+        .opened .click-hint {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .heart {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        @media (max-width: 400px) {
+            .heart {
+                width: 25px;
+                height: 25px;
+            }
+        }
+
+        .envelope-wrapper:not(.opened) .heart {
+            opacity: 1;
+        }
+
+        .heart::before,
+        .heart::after {
+            content: "";
+            position: absolute;
+            width: 15px;
+            height: 24px;
+            background: #ff69b4;
+            border-radius: 15px 15px 0 0;
+        }
+
+        @media (max-width: 400px) {
+            .heart::before,
+            .heart::after {
+                width: 12.5px;
+                height: 20px;
+                border-radius: 12.5px 12.5px 0 0;
+            }
+        }
+
+        .heart::before {
+            left: 0;
+            transform: rotate(-45deg);
+            transform-origin: 0 100%;
+        }
+
+        .heart::after {
+            left: 15px;
+            transform: rotate(45deg);
+            transform-origin: 100% 100%;
+        }
+
+        @media (max-width: 400px) {
+            .heart::after {
+                left: 12.5px;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(-50%, -50%) translateY(0);
+            }
+            50% {
+                transform: translate(-50%, -50%) translateY(-10px);
+            }
+        }
+
+        .envelope-wrapper:not(.opened) .heart {
+            animation: float 2s ease-in-out infinite;
+        }
+
+        /* Sección de instrucciones */
+        .instructions {
+            margin-top: 50px;
+            padding: 30px;
+            background: linear-gradient(135deg, #fff5f9 0%, #ffe9f3 100%);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(255, 182, 217, 0.2);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            pointer-events: none;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        @media (max-width: 500px) {
+            .instructions {
+                margin-top: 40px;
+                padding: 25px 20px;
+            }
+        }
+
+        .instructions.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .instructions h2 {
+            color: #d4649c;
+            font-size: 28px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: normal;
+        }
+
+        @media (max-width: 500px) {
+            .instructions h2 {
+                font-size: 24px;
+                margin-bottom: 20px;
+            }
+        }
+
+        .instructions ol {
+            list-style: none;
+            counter-reset: step-counter;
+            padding: 0;
+            margin: 0;
+        }
+
+        .instructions li {
+            counter-increment: step-counter;
+            margin-bottom: 20px;
+            color: #6b4c5c;
+            font-size: 16px;
+            line-height: 1.6;
+            position: relative;
+            padding-left: 40px;
+        }
+
+        @media (max-width: 500px) {
+            .instructions li {
+                font-size: 15px;
+                margin-bottom: 15px;
+            }
+        }
+
+        .instructions li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: linear-gradient(135deg, #ffb3d9 0%, #ff9ec9 100%);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .qr-container {
+            margin-top: 30px;
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+
+        @media (max-width: 500px) {
+            .qr-container {
+                margin-top: 20px;
+                padding: 15px;
+            }
+        }
+
+        .qr-container img {
+            width: 200px;
+            height: 200px;
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 500px) {
+            .qr-container img {
+                width: 180px;
+                height: 180px;
+            }
+        }
+
+        @media (max-width: 350px) {
+            .qr-container img {
+                width: 160px;
+                height: 160px;
+            }
+        }
+
+        .qr-label {
+            margin-top: 15px;
+            color: #d4649c;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 500px) {
+            .qr-label {
+                font-size: 13px;
+            }
+        }
+
+        /* Sección de playlist */
+        .playlist-section {
+            margin-top: 40px;
+            padding: 35px;
+            background: linear-gradient(135deg, #fff0f6 0%, #ffe4f0 100%);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(255, 182, 217, 0.2);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            pointer-events: none;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        @media (max-width: 500px) {
+            .playlist-section {
+                margin-top: 30px;
+                padding: 25px 20px;
+            }
+        }
+
+        .playlist-section.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .playlist-section p {
+            color: #6b4c5c;
+            font-size: 17px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        @media (max-width: 500px) {
+            .playlist-section p {
+                font-size: 16px;
+                margin-bottom: 25px;
+            }
+        }
+
+        .unlock-button {
+            display: block;
+            margin: 0 auto;
+            padding: 18px 35px;
+            background: linear-gradient(135deg, #ff9ec9 0%, #ffb3d9 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 158, 201, 0.4);
+        }
+
+        @media (max-width: 500px) {
+            .unlock-button {
+                padding: 15px 30px;
+                font-size: 15px;
+            }
+        }
+
+        .unlock-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 158, 201, 0.5);
+        }
+
+        .unlock-button:active {
+            transform: translateY(0);
+        }
+
+        /* Overlay del código */
+        .code-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            padding: 20px;
+        }
+
+        .code-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .code-box {
+            background: white;
+            padding: 40px 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 450px;
+            width: 100%;
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.4s ease;
+        }
+
+        .code-overlay.show .code-box {
+            transform: scale(1);
+        }
+
+        @media (max-width: 500px) {
+            .code-box {
+                padding: 35px 25px;
+            }
+        }
+
+        .code-box h3 {
+            color: #d4649c;
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        @media (max-width: 500px) {
+            .code-box h3 {
+                font-size: 20px;
+            }
+        }
+
+        .code-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 24px;
+            text-align: center;
+            border: 3px solid #ffb3d9;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            letter-spacing: 10px;
+            font-weight: bold;
+            color: #d4649c;
+        }
+
+        @media (max-width: 500px) {
+            .code-input {
+                font-size: 20px;
+                padding: 12px;
+            }
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: #ff9ec9;
+            box-shadow: 0 0 0 3px rgba(255, 158, 201, 0.2);
+        }
+
+        .code-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .verify-button, .hint-button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 500px) {
+            .verify-button, .hint-button {
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+
+        .verify-button {
+            background: linear-gradient(135deg, #ff9ec9 0%, #ffb3d9 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 158, 201, 0.3);
+        }
+
+        .verify-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 158, 201, 0.4);
+        }
+
+        .hint-button {
+            background: #f0f0f0;
+            color: #888;
+        }
+
+        .hint-button:hover {
+            background: #e0e0e0;
+        }
+
+        .code-message {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .code-message.error {
+            background: #ffe6e6;
+            color: #d32f2f;
+            display: block;
+        }
+
+        .code-message.hint {
+            background: #fff8e1;
+            color: #f57c00;
+            display: block;
+            line-height: 1.6;
+        }
+
+        .close-code {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 35px;
+            height: 35px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 50%;
+            color: #888;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .close-code:hover {
+            background: #e0e0e0;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="envelope-wrapper" id="envelopeWrapper">
+        <div class="envelope">
+            <div class="envelope-back"></div>
+            <div class="envelope-front"></div>
+            <div class="envelope-top"></div>
+            <div class="heart"></div>
+        </div>
+    </div>
+    <div class="click-hint">Toca el sobre para abrirlo ❤️</div>
+
+    <div class="instructions" id="instructions">
+        <h2>Instrucciones</h2>
+        <ol>
+            <li>Primero escanea el código QR (Desde tu cel)</li>
+            <li>Escucha la playlist. (Pon atención a lo que está por ahí porque es importante) y ve al siguiente paso.</li>
+        </ol>
+
+        <div class="qr-container">
+            <img src="../Imagenes/playlist.png" alt="QR Playlist">
+            <div class="qr-label">📱 Escanea para escuchar la playlist</div>
+        </div>
+    </div>
+
+    <!-- Sección de Playlist -->
+    <div class="playlist-section" id="playlistSection">
+        <p>
+            Si ya estás escuchando la playlist, bienvenidoooo. Ahora bien, las canciones que están ahí no las puse porque sí, todas tienen una razón. (Esa razón eres tú) pero me refiero a que simbolizan algo sobre lo que siento cuando te veo, cuando estoy contigo y por eso están acá. Me tomé el tiempo de explicarte el por qué:
+        </p>
+        <button class="unlock-button" id="unlockButton">
+            🎵 Qué escucha mi cabeza cuando te pienso
+        </button>
+    </div>
+</div>
+
+<!-- Letter Overlay -->
+<div class="letter-overlay" id="letterOverlay">
+    <div class="letter">
+        <button class="close-letter" id="closeLetter">✕</button>
+        <p>
+            Holaaaaa, esto es chistoso porque aunque me dijiste que no te importaba este día, igual quise hacer algo que tuviera así sea un poco de valor por hoy, y por nosotros. Sé que estos días no han sido fáciles para nuestra relación y que ahorita estás indeciso sobre si continuar o no. Pero esto es un caso aparte, simplemente quiero explicarte un poco lo que me haces sentir. (Pa eso saqué mis dotes de ingenierito y te monté una página web).
+        </p>
+    </div>
+</div>
+
+<!-- Code Overlay -->
+<div class="code-overlay" id="codeOverlay">
+    <div class="code-box">
+        <button class="close-code" id="closeCode">✕</button>
+        <h3>🔒 Ingresa el código</h3>
+        <input type="text" class="code-input" id="codeInput" maxlength="4" placeholder="••••" inputmode="numeric">
+        <div class="code-message" id="codeMessage"></div>
+        <div class="code-buttons">
+            <button class="hint-button" id="hintButton">💡 Pista</button>
+            <button class="verify-button" id="verifyButton">✓ Verificar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const envelopeWrapper = document.getElementById('envelopeWrapper');
+    const letterOverlay = document.getElementById('letterOverlay');
+    const closeLetter = document.getElementById('closeLetter');
+    const instructions = document.getElementById('instructions');
+    const playlistSection = document.getElementById('playlistSection');
+    const unlockButton = document.getElementById('unlockButton');
+    const codeOverlay = document.getElementById('codeOverlay');
+    const closeCode = document.getElementById('closeCode');
+    const codeInput = document.getElementById('codeInput');
+    const verifyButton = document.getElementById('verifyButton');
+    const hintButton = document.getElementById('hintButton');
+    const codeMessage = document.getElementById('codeMessage');
+
+    const CORRECT_CODE = '2509';
+
+    // Abrir el sobre y mostrar la carta en overlay
+    envelopeWrapper.addEventListener('click', function() {
+        if (!this.classList.contains('opened')) {
+            this.classList.add('opened');
+            setTimeout(() => {
+                letterOverlay.classList.add('show');
+            }, 600);
+        }
+    });
+
+    // También funciona con touch en móviles
+    envelopeWrapper.addEventListener('touchstart', function(e) {
+        if (!this.classList.contains('opened')) {
+            e.preventDefault();
+            this.classList.add('opened');
+            setTimeout(() => {
+                letterOverlay.classList.add('show');
+            }, 600);
+        }
+    });
+
+    // Cerrar la carta y mostrar instrucciones
+    closeLetter.addEventListener('click', function() {
+        letterOverlay.classList.remove('show');
+        setTimeout(() => {
+            instructions.classList.add('show');
+            setTimeout(() => {
+                playlistSection.classList.add('show');
+            }, 300);
+        }, 400);
+    });
+
+    // Cerrar al hacer clic fuera de la carta
+    letterOverlay.addEventListener('click', function(e) {
+        if (e.target === letterOverlay) {
+            letterOverlay.classList.remove('show');
+            setTimeout(() => {
+                instructions.classList.add('show');
+                setTimeout(() => {
+                    playlistSection.classList.add('show');
+                }, 300);
+            }, 400);
+        }
+    });
+
+    // Abrir overlay de código
+    unlockButton.addEventListener('click', function() {
+        codeOverlay.classList.add('show');
+        codeInput.value = '';
+        codeMessage.className = 'code-message';
+        codeMessage.textContent = '';
+        setTimeout(() => codeInput.focus(), 100);
+    });
+
+    // Cerrar overlay de código
+    closeCode.addEventListener('click', function() {
+        codeOverlay.classList.remove('show');
+    });
+
+    codeOverlay.addEventListener('click', function(e) {
+        if (e.target === codeOverlay) {
+            codeOverlay.classList.remove('show');
+        }
+    });
+
+    // Solo permitir números en el input
+    codeInput.addEventListener('input', function(e) {
+        this.value = this.value.replace(/[^0-9]/g, '');
+    });
+
+    // Verificar código al presionar Enter
+    codeInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            verifyCode();
+        }
+    });
+
+    // Verificar código
+    verifyButton.addEventListener('click', verifyCode);
+
+    function verifyCode() {
+        const enteredCode = codeInput.value;
+
+        if (enteredCode.length !== 4) {
+            codeMessage.className = 'code-message error';
+            codeMessage.textContent = '⚠️ El código debe tener 4 dígitos';
+            return;
+        }
+
+        if (enteredCode === CORRECT_CODE) {
+            codeMessage.className = 'code-message';
+            codeMessage.style.background = '#e8f5e9';
+            codeMessage.style.color = '#2e7d32';
+            codeMessage.style.display = 'block';
+            codeMessage.textContent = '✓ ¡Código correcto! Redirigiendo...';
+
+            setTimeout(() => {
+                window.location.href = 'soundtrack.html';
+            }, 1500);
+        } else {
+            codeMessage.className = 'code-message error';
+            codeMessage.textContent = '❌ Código incorrecto. Intenta de nuevo.';
+            codeInput.value = '';
+            codeInput.focus();
+        }
+    }
+
+    // Mostrar pista
+    hintButton.addEventListener('click', function() {
+        codeMessage.className = 'code-message hint';
+        codeMessage.innerHTML = '💡 Te dije que pusieras atención a lo que está por ahí en la playlist, el código está ahí. Igual es fácil, es el día en que te vi por primera vez.';
+    });
+</script>
+</body>
+</html>

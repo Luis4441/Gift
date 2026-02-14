@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soundtrack 🎵</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #ffffff;
+            font-family: 'Georgia', serif;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            color: #d4649c;
+            font-size: 48px;
+            margin-bottom: 30px;
+            font-weight: normal;
+        }
+
+        @media (max-width: 500px) {
+            .header h1 {
+                font-size: 36px;
+                margin-bottom: 20px;
+            }
+        }
+
+        .playlist-cover {
+            max-width: 400px;
+            width: 100%;
+            margin: 0 auto 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(212, 100, 156, 0.3);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .playlist-cover img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 15px;
+        }
+
+        @media (max-width: 500px) {
+            .playlist-cover {
+                max-width: 300px;
+            }
+        }
+
+        @media (max-width: 350px) {
+            .playlist-cover {
+                max-width: 250px;
+            }
+        }
+
+        .playlist-cover-placeholder {
+            color: #d4a5c0;
+            font-size: 14px;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .songs-list {
+            margin-top: 50px;
+        }
+
+        .song-card {
+            background: linear-gradient(135deg, #fff5f9 0%, #ffe9f3 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(255, 182, 217, 0.2);
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .song-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(255, 182, 217, 0.3);
+        }
+
+        @media (max-width: 600px) {
+            .song-card {
+                flex-direction: column;
+                padding: 20px;
+            }
+        }
+
+        .song-cover {
+            flex-shrink: 0;
+            width: 150px;
+            min-width: 150px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .song-cover img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .song-cover {
+                width: 180px;
+                min-width: 180px;
+                margin: 0 auto;
+            }
+        }
+
+        .song-cover-placeholder {
+            color: #d4a5c0;
+            font-size: 12px;
+            font-style: italic;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .song-info {
+            flex: 1;
+        }
+
+        .song-title {
+            color: #d4649c;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 500px) {
+            .song-title {
+                font-size: 18px;
+            }
+        }
+
+        .song-artist {
+            color: #a07a94;
+            font-size: 16px;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        @media (max-width: 500px) {
+            .song-artist {
+                font-size: 15px;
+                margin-bottom: 12px;
+            }
+        }
+
+        .song-explanation {
+            color: #6b4c5c;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 500px) {
+            .song-explanation {
+                font-size: 14px;
+                line-height: 1.6;
+            }
+        }
+
+        .back-button {
+            display: block;
+            margin: 50px auto 0;
+            padding: 15px 35px;
+            background: linear-gradient(135deg, #ff9ec9 0%, #ffb3d9 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 158, 201, 0.4);
+            text-decoration: none;
+            text-align: center;
+            max-width: 250px;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 158, 201, 0.5);
+        }
+
+        @media (max-width: 500px) {
+            .back-button {
+                padding: 12px 30px;
+                font-size: 15px;
+            }
+        }
+
+        /* Final Message Overlay */
+        .final-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            padding: 20px;
+        }
+
+        .final-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .final-message {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.4s ease;
+            text-align: center;
+        }
+
+        .final-overlay.show .final-message {
+            transform: scale(1);
+        }
+
+        @media (max-width: 500px) {
+            .final-message {
+                padding: 40px 30px;
+            }
+        }
+
+        .final-message h2 {
+            font-size: 48px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 500px) {
+            .final-message h2 {
+                font-size: 36px;
+                margin-bottom: 20px;
+            }
+        }
+
+        .final-message p {
+            color: #6b4c5c;
+            font-size: 17px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 500px) {
+            .final-message p {
+                font-size: 16px;
+                line-height: 1.7;
+            }
+        }
+
+        .close-final {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 35px;
+            height: 35px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 50%;
+            color: #888;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .close-final:hover {
+            background: #e0e0e0;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🎵 Soundtrack</h1>
+        <div class="playlist-cover">
+            <!-- PORTADA DE LA PLAYLIST -->
+            <img src="../Imagenes/portada-playlist.jpg" alt="Portada Playlist">
+            <div class="playlist-cover-placeholder"></div>
+        </div>
+    </div>
+
+    <div class="songs-list">
+        <!-- Canción 1 -->
+        <div class="song-card">
+            <div class="song-cover">
+                <img src="../Imagenes/cancion1.jpg" alt="Portada Canción 1">
+                <div class="song-cover-placeholder"></div>
+            </div>
+            <div class="song-info">
+                <div class="song-title">Reina Pepiada</div>
+                <div class="song-artist">Alvaro Diaz</div>
+                <div class="song-explanation">
+                    </em>"Sé que ésta semana ha sido complicada, No hay rockstars en cuentos de hada. Pero si estuviese ahí, no te faltará nada"</em>
+                    <br><br>
+                    Amor JAJAJSJ Yo se que esta cancion te da risa por el nombre, en parte lo puse por eso. pero esta aqui y mas que nada es la primera de la playlist por que como dice la cancion. Me haces sentir Cosas que nunca Había sentido y No hace sentido (???) de verdad estoy demasiado enamorado de ti, esta es la cancion que suena en mi cabeza estos ultimos dias cuando te veo bajar a abrirme y estas distante. se que esta semana ha sido complicada, y la pasada y todas desde que lo arruine todo, pero "Tú me endulzas con tu pelo y me despego del suelo".
+                </div>
+            </div>
+        </div>
+
+        <!-- Canción 2 -->
+        <div class="song-card">
+            <div class="song-cover">
+                <img src="../Imagenes/cancion2.jpg" alt="Portada Canción 2">
+                <div class="song-cover-placeholder"></div>
+            </div>
+            <div class="song-info">
+                <div class="song-title">Tarot</div>
+                <div class="song-artist">Bad Bunny</div>
+                <div class="song-explanation">
+                    "Ojalá y tenga suerte. Porque no cualquiera puede llegarte"
+                    <br><br>
+                    Esta es la cancion que suena en mi mente cada que subes una historia de IG JAJAJ te juro. Amor tu eres tan jodidamente lindo que yo se lo afortunado que soy de tenerte. ultimamente me pesa un poco el hecho de que la cague y de que casi te pierdo. es contradictorio. pero enserio me esta pesando demasiado, Espero tener la suerte de seguir a tu lado.
+                </div>
+            </div>
+        </div>
+
+        <!-- Canción 3 -->
+        <div class="song-card">
+            <div class="song-cover">
+                <img src="../Imagenes/cancion3.jpg" alt="Portada Canción 3">
+                <div class="song-cover-placeholder"></div>
+            </div>
+            <div class="song-info">
+                <div class="song-title">Streets</div>
+                <div class="song-artist">Doja Cat</div>
+                <div class="song-explanation">
+                    "Plan a motherfuckin' wedding. You the type I wanna marry and keep you merry, I'll put the ring on when you ready"
+                    <br><br>
+                    Dos cosas, la primera es que esta cancion es extremadamente sexy, y que tu eres extremadamente sexy tambien. En realidad esta cacion esta aca por que de verdaaaaaaaaaaaaaaad pienso en ella mientras estas debajo mio haciendo algunas cosas con tu lengua, JSJSHJA (perdon lo explicito pero lo haces muy bien). Sacando lo sexual, Creo que Jodo tanto con eso de que nos casemos que me lo he venido creyendo. asi que como dice la cancion y seria increible poner ese anillo (De novios por ahora) cuando estes listo.
+                </div>
+            </div>
+        </div>
+
+        <!-- Canción 4 -->
+        <div class="song-card">
+            <div class="song-cover">
+                <img src="../Imagenes/cancion4.jpg" alt="Portada Canción 4">
+                <div class="song-cover-placeholder"></div>
+            </div>
+            <div class="song-info">
+                <div class="song-title">Boyfriend</div>
+                <div class="song-artist">Ariana Grande</div>
+                <div class="song-explanation">
+                    "Even though you ain't mine, I promise the way we fight, Make me honestly feel like we just in love"
+                    <br><br>
+                    Esta cancion son los ultimos 5 meses que he vivido a tu lado. Yo se que soy un desastre, que he hecho muchas cosas mal y que de verdad todo este vinculo pende de un hilo ultimamente. Pero pues, aunque aun no eres mio, Cada pelea me hace sentir que estamos realmente enamorados. Y bueno, no somos novios pero no quiero que nadie mas este conmigo, quiero que seas tu.
+                </div>
+            </div>
+        </div>
+
+        <!-- Canción 5 -->
+        <div class="song-card">
+            <div class="song-cover">
+               <img src="../Imagenes/cancion5.jpg" alt="Portada Canción 5">
+                <div class="song-cover-placeholder"></div>
+            </div>
+            <div class="song-info">
+                <div class="song-title">Adore You</div>
+                <div class="song-artist">Harry Styles</div>
+                <div class="song-explanation">
+                    "Just let me adore you"
+                    <br><br>
+                    Creo que nunca te he dicho que fui fan de One direction JAJSHAJ pero lo fui, esta cancion es demasiado importante para mi. pero esta aca por que quiero recordarte que te adoro, que te amo mucho y que me gustaria que me permitieras seguir haciendolo. Mi vida, no tienes que decir nada, No tienes que decir que me amas, ni que eres mio. Solo dejame Adorarte.
+                </div>
+            </div>
+        </div>
+
+        <!-- Canción 6 -->
+        <div class="song-card">
+            <div class="song-cover">
+                <img src="../Imagenes/cancion6.jpg" alt="Portada Canción 6">
+                <div class="song-cover-placeholder"></div>
+            </div>
+            <div class="song-info">
+                <div class="song-title">LOVE.</div>
+                <div class="song-artist">Kendrick Lamar</div>
+                <div class="song-explanation">
+                    "Keep it a whole one hund': Don't got you, I got nothing"
+                    <br><br>
+                    Esta cancion es todo. Sabes que amo A kendrick y pense mucho en ponerla aqui por que se que no la volvere a escuchar igual despues de dedicartela por que ahora tendra tu lindo rostro. Pero esta aca por que Te amo demasiado. y se que tu lo haces tambien pero quiero que me sigas amando. Por que despues de sabotearlo todo, de lastimarte y de arruinar lo que constuirmos ¿Aun me sigues amando?. Pero esta cancion dice algo que quiero que sepas y es que si te soy sincero, prefiero que confies en mi a que me ames.
+                </div>
+            </div>
+        </div>
+
+        <!-- Canción 7 -->
+        <div class="song-card">
+            <div class="song-cover">
+                <img src="../Imagenes/cancion7.jpg" alt="Portada Canción 7">
+                <div class="song-cover-placeholder"></div>
+            </div>
+            <div class="song-info">
+                <div class="song-title">Imagine</div>
+                <div class="song-artist">Ariana Grande</div>
+                <div class="song-explanation">
+                    "Kiss me and take off your clothes"
+                    <br><br>
+                    Te imaginas en un mundo en el que solo estemos tu y yo? Esta cancion se siente como lo que quiero vivir contigo, algo tan hermoso, inttimo y profundo que me haga sentir que solamente estaremos tu y yo y viviremos esto para siempre. Pero tambien esta aqui por que, con todo lo que ha pasado tal vez estos dias todo lo que he pensado que vivire contigo se quede en mi imaginacion, Esa mierda asusta. No me gustaria que todo esto fuera un "Que hubiera pasado si" Yo quiero que pase.                </div>
+            </div>
+        </div>
+
+        <!-- Canción 8 -->
+        <div class="song-card">
+            <div class="song-cover">
+                <img src="../Imagenes/cancion8.jpg" alt="Portada Canción 8">
+                <div class="song-cover-placeholder"></div>
+            </div>
+            <div class="song-info">
+                <div class="song-title">Agora Hills</div>
+                <div class="song-artist">Doja Cat</div>
+                <div class="song-explanation">
+                    "Boy, you're the one, you're the only man"
+                    <br><br>
+                    Agora hillssssssssssss, Esto es un poco de Nepotismo por que esta es mi cancion favorita, entonces es trampa. peroooooooo la puse mas que todo por que quiero que el mundo sepa cuanto te amo, quiero exponerlo "I wanna show off" en resumen, Quiero que sepas que eres todo lo que quiero a mi lado.
+                </div>
+            </div>
+        </div>
+
+        <!-- Canción 9 -->
+        <div class="song-card">
+            <div class="song-cover">
+                 <img src="../Imagenes/cancion2.jpg" alt="Portada Canción 9">
+                <div class="song-cover-placeholder"></div>
+            </div>
+            <div class="song-info">
+                <div class="song-title">Ojitos Lindos</div>
+                <div class="song-artist">Bad Bunny & Bomba Estereo</div>
+                <div class="song-explanation">
+                    "Con tu alma es la que yo conecto"
+                    <br><br>
+                    Me llena de vida el levantarme en la mañana y que lo primero del dia que veo son tus ojos. Se que me he equivocado en muchas cosas y que lo podria hacer mejor. Trabajare en eso. Por que nada vale mas que el ver tus ojos brillar cuando me dices te amo.                </div>
+            </div>
+        </div>
+
+        <!-- Canción 10 -->
+        <div class="song-card">
+            <div class="song-cover">
+                <img src="../Imagenes/cancion10.jpg" alt="Portada Canción 10">
+                <div class="song-cover-placeholder"></div>
+            </div>
+            <div class="song-info">
+                <div class="song-title">SIN PODERES</div>
+                <div class="song-artist">Alvaro Diaz</div>
+                <div class="song-explanation">
+                    "Es que solo tú na' má'  Me dejas sin poderes"
+                    <br><br>
+                    Estoy a tu merced cuando te veo, de verdad, me dejas sin poderes. Contigo estoy en mi momento mas libre y vulnerable. eso asusta un poco pero se siente como mi lugar seguro. Lastimosamente creo que te tuve y te estoy dejando ir por mis errores.                </div>
+            </div>
+        </div>
+
+        <!-- Canción 11 -->
+        <div class="song-card">
+            <div class="song-cover">
+                <img src="../Imagenes/cancion10.jpg" alt="Portada Canción 11">
+                <div class="song-cover-placeholder"></div>
+            </div>
+            <div class="song-info">
+                <div class="song-title">YOKO</div>
+                <div class="song-artist">Alvaro Diaz</div>
+                <div class="song-explanation">
+                    "¿Cómo llegué a ser tu rey? Eso es un misterio. Un atardecer contigo no lo cambio por ninguno"
+                    <br><br>
+                    Se que es dificil, se que soy complicado y que lo que hice es inperdonable y dejara consecuencias en nuestra relacion. Nada sera igual aunque me muero por que sea mejor. "Soy un tonto y mil veces me equivoco" pero de verdad te amo y es geniuno lo que siento por ti.                </div>
+            </div>
+        </div>
+
+        <!-- Canción 12 -->
+        <div class="song-card">
+            <div class="song-cover">
+                <img src="../Imagenes/cancion12.jpg" alt="Portada Canción 12">
+                <div class="song-cover-placeholder"></div>
+            </div>
+            <div class="song-info">
+                <div class="song-title">Mañana</div>
+                <div class="song-artist">Tainy</div>
+                <div class="song-explanation">
+                    "Solo quiero amar, baby, you gotta believe me, Vamo' a pichear y bájale a esta bella crisis"
+                    <br><br>
+                    Espero que tengamos un mañana, un hermoso mañana juntos. lo anhelo. Personalmente se que no es facil, y que esta mierda es complicada. sentir es complicado, pero quiero que sientas conmigo. Esperare lo que sea te acompañare en el proceso, solamente quiero ser yo quien este ahi a tu lado mañana.                </div>
+            </div>
+        </div>
+
+        <!-- Canción 13 -->
+        <div class="song-card">
+            <div class="song-cover">
+                <img src="../Imagenes/cancion13.jpg" alt="Portada Canción 13">
+                <div class="song-cover-placeholder"></div>
+            </div>
+            <div class="song-info">
+                <div class="song-title">BAILE INoLVIDABLE</div>
+                <div class="song-artist">Bad Bunny</div>
+                <div class="song-explanation">
+                    "Solo con usted, con usted, Yo bailo con usted, na' más con usted. Un beso donde estés, donde estés."
+                    <br><br>
+                    Mi niño, Cierro con esta por dos cosas. Primero por que aunque se que me he disculpado muchas veces quiero que sepas que lamento mucho todo lo que he hecho, lamento demasiado todos los errores que he cometido y de verdad no los mereces. He tenido mucha incertidumbre ultimamente sobre si seguiremos o no, pero pase lo que pase jamas olvidare lo que vivi contigo, lo importante que eres para mi, y como cambiaste mi forma de amar. Te amo infinitamente y aunque no estemos juntos. Tu me enseñaste a querer.                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="back-button" id="finalButton">¿Ya Acabaste?</button>
+</div>
+
+<!-- Final Message Overlay -->
+<div class="final-overlay" id="finalOverlay">
+    <div class="final-message">
+        <button class="close-final" id="closeFinal">✕</button>
+        <h2>💕</h2>
+        <p>
+            Eyyy Holaaa, Creo que ya acabaste de escuchar y leer toda la cursilería que hice jajaja, mi vida hermosa espero que te haya gustado y te haya hecho saber un poquito más que es lo que siento por ti. Eres lo mejor que me ha pasado en la vida, y espero que podamos superar esto que estamos pasando juntos. Te amo muchísimo.
+        </p>
+    </div>
+</div>
+
+<script>
+    const finalButton = document.getElementById('finalButton');
+    const finalOverlay = document.getElementById('finalOverlay');
+    const closeFinal = document.getElementById('closeFinal');
+
+    finalButton.addEventListener('click', function() {
+        finalOverlay.classList.add('show');
+    });
+
+    closeFinal.addEventListener('click', function() {
+        finalOverlay.classList.remove('show');
+    });
+
+    finalOverlay.addEventListener('click', function(e) {
+        if (e.target === finalOverlay) {
+            finalOverlay.classList.remove('show');
+        }
+    });
+</script>
